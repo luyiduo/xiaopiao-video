@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8E0F1F">
+<title>AI 小票识别系统 · 60 秒实操演示</title>
+<meta name="description" content="智能小票，把时间还给柜台。AI 小票识别系统 —— 清明上河园 宋园风物店。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23C8102E'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23F2C14E'%3E%E7%A5%A8%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --red:#C8102E; --red-d:#8E0F1F; --gold:#F2C14E; --gold-2:#FFE08A;
+    --cream:#FFF7E6; --cream-2:#FFF1D0; --ink:#3A2416; --ink-2:#6B4B2A;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh; min-height:100dvh; background:var(--red-d); color:var(--cream);
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Source Han Sans SC","Noto Sans CJK SC",system-ui,sans-serif;
+    display:flex; flex-direction:column; align-items:center;
+    padding:24px 16px 40px;
+    background-image:
+      linear-gradient(180deg,#8E0F1F 0%,#B30D25 34%,#C8102E 100%);
+  }
+  .wrap{width:100%;max-width:880px;margin:0 auto}
+
+  /* ---- header ---- */
+  header{text-align:center;padding:10px 0 16px}
+  .kicker{font-size:13px;letter-spacing:.18em;color:var(--gold-2);opacity:.9}
+  h1{
+    margin:10px 0 4px; font-family:"STXingkai","STKaiti","KaiTi","楷体",serif;
+    font-size:clamp(34px,9.5vw,64px); font-weight:400; color:var(--gold);
+    text-shadow:0 3px 0 #6B0A17, 0 6px 14px rgba(0,0,0,.28); line-height:1.12;
+  }
+  .tagline{
+    margin:0; font-family:"STKaiti","KaiTi","楷体",serif;
+    font-size:clamp(17px,4.4vw,26px); color:var(--gold-2); letter-spacing:.06em;
+  }
+  .sub{font-size:13px;color:#FFE9C0;opacity:.85;margin-top:8px}
+
+  /* ---- 回纹 the divider band ---- */
+  .band{height:8px;margin:14px 0 18px;border-radius:2px;
+    background:repeating-linear-gradient(90deg,var(--gold) 0 14px,transparent 14px 20px);opacity:.55}
+
+  /* ---- video card ---- */
+  .card{
+    background:var(--cream);border-radius:18px;padding:12px;
+    box-shadow:0 10px 34px rgba(0,0,0,.28), 0 0 0 3px var(--gold) inset;
+  }
+  .stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#2A0A0E}
+  video{display:block;width:100%;height:100%;background:#000;object-fit:contain}
+
+  /* play overlay */
+  .cover{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:14px;
+    border:0;margin:0;padding:0;cursor:pointer;color:#fff;
+    background:linear-gradient(180deg,rgba(20,4,8,.12),rgba(20,4,8,.55));
+    transition:opacity .25s ease;
+  }
+  .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;opacity:.92}
+  .cover::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.35) 100%);z-index:-1}
+  .playbtn{
+    width:86px;height:86px;border-radius:50%;
+    background:var(--red);box-shadow:0 0 0 6px rgba(242,193,78,.55),0 8px 22px rgba(0,0,0,.4);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .playbtn svg{width:34px;height:34px;fill:#FFE08A;margin-left:5px}
+  .cover .hint{font-size:15px;letter-spacing:.08em;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  .cover .dur{font-size:12px;opacity:.85}
+  .cover.hidden{opacity:0;pointer-events:none}
+
+  /* actions */
+  .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0 6px}
+  .btn{
+    appearance:none;border:0;cursor:pointer;text-decoration:none;
+    background:var(--red);color:var(--gold-2);
+    padding:10px 20px;border-radius:999px;font-size:15px;font-weight:700;
+    font-family:inherit;box-shadow:0 3px 0 #7A0B1B;
+  }
+  .btn.ghost{background:var(--cream-2);color:var(--red-d);box-shadow:0 0 0 2px var(--gold) inset}
+
+  /* ---- four numbers ---- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 8px}
+  .stat{background:var(--cream);border-radius:12px;padding:12px 6px;text-align:center;color:var(--ink)}
+  .stat b{display:block;font-size:clamp(20px,5.6vw,30px);color:var(--red);line-height:1.1}
+  .stat span{display:block;font-size:12px;color:var(--ink-2);margin-top:4px}
+
+  /* ---- footer ---- */
+  footer{margin-top:18px;text-align:center;font-size:13px;color:#F0C9B4}
+  footer .team{color:var(--gold-2);font-weight:700;font-size:15px}
+  footer .org{margin-top:4px;opacity:.7;font-size:12px}
+  .rule{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:20px 0 12px;opacity:.6}
+
+  @media (max-width:420px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    body{padding:18px 12px 30px}
+  }
+  @media (prefers-reduced-motion:reduce){ .cover{transition:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">好想你 · 产学研 AI 应用创新大赛</div>
+    <h1>AI 小票识别系统</h1>
+    <p class="tagline">智能小票，把时间还给柜台</p>
+    <div class="sub">清明上河园 · 宋园风物店</div>
+  </header>
+
+  <div class="band"></div>
+
+  <div class="card">
+    <div class="stage">
+      <video id="v" controls playsinline preload="metadata" poster="poster.jpg">
+        <source src="video.mp4" type="video/mp4">
+        抱歉，你的浏览器不支持播放视频。可以直接下载：<a href="video.mp4">video.mp4</a>
+      </video>
+      <button class="cover" id="cover" type="button" aria-label="播放 60 秒实操演示">
+        <img src="poster.jpg" alt="" onerror="this.style.display='none'">
+        <span class="playbtn" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </span>
+        <span class="hint">点一下 · 看 60 秒实操</span>
+        <span class="dur">门店实拍 + 系统实录</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="replay" type="button">再看一遍</button>
+    <a class="btn ghost" href="video.mp4" download>下载视频 (66MB)</a>
+  </div>
+
+  <div class="stats" aria-label="关键数字">
+    <div class="stat"><b>2 步</b><span>人只干两件事</span></div>
+    <div class="stat"><b>10 秒</b><span>一笔录单</span></div>
+    <div class="stat"><b>34 项</b><span>功能全齐</span></div>
+    <div class="stat"><b>0 串码</b><span>不再录错</span></div>
+  </div>
+
+  <div class="rule"></div>
+
+  <footer>
+    <div class="team">汇报小组 · 枣想AI你</div>
+    <div class="org">好想你健康食品股份有限公司 · 郑州食品工程职业学院</div>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var v = document.getElementById('v');
+  var cover = document.getElementById('cover');
+  var replay = document.getElementById('replay');
+
+  function play() {
+    var p = v.play();
+    if (p && p.then) p.then(hide).catch(function(){ /* 用户手势不够时保留遮罩 */ });
+    else hide();
+  }
+  function hide() { cover.classList.add('hidden'); }
+  function show() { cover.classList.remove('hidden'); }
+
+  cover.addEventListener('click', play);
+  v.addEventListener('play', hide);
+  v.addEventListener('ended', show);
+  replay.addEventListener('click', function () {
+    v.currentTime = 0; play();
+    try { v.scrollIntoView({behavior: 'smooth', block: 'center'}); } catch (e) {}
+  });
+
+  // 支持 ?autoplay=1（微信等内置浏览器用户手势严格，失败也正常）
+  if (location.search.indexOf('autoplay=1') > -1) {
+    v.muted = true;
+    var p2 = v.play();
+    if (p2 && p2.then) p2.then(function(){ hide(); v.muted = false; }).catch(function(){});
+  }
+})();
+</script>
+</body>
+</html>
