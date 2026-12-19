@@ -29,14 +29,18 @@ github-pages/
 
 ## 你要做的就 2 步
 
-### 第 1 步：双击 `一键推送.bat`（或手动敲一行）
+### 第 1 步：双击 `一键推送.bat`
 
-```
-cd C:\Users\Administrator\Desktop\AI创新大赛\github-pages
-git push -u origin main
-```
+它会自动重试 5 次（国内网络连 github 时通时断，失败一次很正常，等一下就好）。
+成功时会看到 `main -> main`。
+
+手动版：命令行 `cd github-pages` → `git push -u origin main`。
 会弹 GitHub 登录（选 "Sign in with your browser" → 浏览器里点授权）。
-推完会看到 `main -> main` 的成功提示。
+
+**如果 5 次都失败**：
+- 关掉 VPN 再试（有时 VPN 反而会拦）
+- 换个网络：手机开热点，电脑连热点再试
+- 或者等几分钟再双击一次
 
 ### 第 2 步：开 GitHub Pages
 
