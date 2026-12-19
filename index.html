@@ -113,7 +113,7 @@
 
   <div class="card">
     <div class="stage">
-      <video id="v" controls playsinline preload="metadata" poster="poster.jpg">
+      <video id="v" playsinline preload="metadata" poster="poster.jpg">
         <source src="video.mp4" type="video/mp4">
         抱歉，你的浏览器不支持播放视频。可以直接下载：<a href="video.mp4">video.mp4</a>
       </video>
@@ -156,12 +156,13 @@
   var replay = document.getElementById('replay');
 
   function play() {
+    v.controls = true;                 // 开始播才显示原生控件条，避免和遮罩上的播放键重叠
     var p = v.play();
     if (p && p.then) p.then(hide).catch(function(){ /* 用户手势不够时保留遮罩 */ });
     else hide();
   }
   function hide() { cover.classList.add('hidden'); }
-  function show() { cover.classList.remove('hidden'); }
+  function show() { cover.classList.remove('hidden'); v.controls = false; }
 
   cover.addEventListener('click', play);
   v.addEventListener('play', hide);
